@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+/* Theme is driven by [data-theme] on <html>; dark is the default. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ─── Dark (default): neutral black ───────────────────────────── */
+:root,
+[data-theme="dark"] {
+  --bg: #0b0b0b;
+  --surface: #151515;
+  --surface-2: #1f1f1f;
+  --border: #2e2e2e;
+  --fg: #ededed;
+  --muted: #a3a3a3;
+  --accent: #d4a24c;      /* gold */
+  --accent-strong: #ecc06a;
+  --accent-fg: #0b0b0b;   /* text on gold / red buttons */
+  --rubric: #d0573f;      /* red */
+  --glow: rgba(255, 255, 255, 0.05);
+  --grain-opacity: 0.05;
+  color-scheme: dark;
+}
+
+/* ─── Light: neutral gray ─────────────────────────────────────── */
+[data-theme="light"] {
+  --bg: #e9e9eb;
+  --surface: #f5f5f6;
+  --surface-2: #dcdcdf;
+  --border: #c4c4c9;
+  --fg: #18181b;
+  --muted: #52525b;
+  --accent: #2b59c3;      /* royal blue (readable on gray) */
+  --accent-strong: #1e4396;
+  --accent-fg: #ffffff;
+  --rubric: #8f2414;      /* deep red: darker so it reads clearly on the light grey */
+  --glow: rgba(255, 255, 255, 0.6);
+  --grain-opacity: 0.06;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-fg: var(--accent-fg);
+  --color-rubric: var(--rubric);
+  /* One plain, readable family everywhere. */
+  --font-sans: var(--font-sans-base);
+  --font-display: var(--font-sans-base);
+  --font-body: var(--font-sans-base);
+  --font-caps: var(--font-sans-base);
+}
+
+/* Scale the whole layout up gently on large monitors (16px → 20px). */
+html {
+  font-size: clamp(16px, 0.35vw + 11px, 20px);
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Shared page container: fills most of a desktop screen, shrinks on mobile. */
+@utility page-wrap {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 5rem);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans-base), system-ui, sans-serif;
+  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Headings use the same font, just heavier. */
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Labels: small uppercase text. */
+.font-caps {
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* subtle grain overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* gold headline text */
+.gilt {
+  background: linear-gradient(180deg, var(--accent-strong) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* red drop cap */
+.drop-cap::first-letter {
+  float: left;
+  font-weight: 700;
+  font-size: 3.2em;
+  line-height: 0.9;
+  padding: 0.04em 0.12em 0 0;
+  color: var(--rubric);
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  40% { opacity: 0.85; transform: scale(0.98); }
+  60% { opacity: 0.95; transform: scale(1.01); }
+}
+.flicker {
+  animation: flicker 6s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  opacity: 0;
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flicker, .rise { animation: none; opacity: 1; }
+  html { transition: none; }
+}
+
+/*
+ * Gap-free responsive rows: items wrap as needed, and any short last row
+ * stretches to fill the full width, so there is never an empty hole.
+ * Set the minimum item width per use with [--item-min:20rem].
+ */
+.fill-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.fill-row > * {
+  flex: 1 1 var(--item-min, 22rem);
+  min-width: 0;
+}
+
+/* ─── Post content (rendered markdown) ────────────────────────── */
+.post-body { line-height: 1.7; overflow-wrap: anywhere; }
+.post-body > * + * { margin-top: 0.9em; }
+.post-body h1, .post-body h2, .post-body h3, .post-body h4 { font-weight: 700; line-height: 1.25; margin-top: 1.4em; }
+.post-body h1 { font-size: 1.6em; }
+.post-body h2 { font-size: 1.35em; }
+.post-body h3 { font-size: 1.15em; }
+.post-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.post-body ul { list-style: disc; padding-left: 1.5em; }
+.post-body ol { list-style: decimal; padding-left: 1.5em; }
+.post-body li + li { margin-top: 0.25em; }
+.post-body blockquote { border-left: 3px solid var(--accent); padding: 0.25em 0 0.25em 1em; color: var(--muted); }
+.post-body code { background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 3px; font-size: 0.9em; }
+.post-body pre { background: var(--surface-2); padding: 0.9em 1em; overflow-x: auto; }
+.post-body pre code { background: none; padding: 0; }
+.post-body hr { border: 0; border-top: 1px solid var(--border); margin: 1.6em 0; }
+.post-body table { border-collapse: collapse; display: block; overflow-x: auto; }
+.post-body th, .post-body td { border: 1px solid var(--border); padding: 0.4em 0.7em; }
+.post-body del { color: var(--muted); }
+
+/* ── Rich-text posts (shared by the editor and published posts) ── */
+.post-body h4 { font-size: 1.05em; }
+.post-body mark { background: rgba(250, 204, 21, 0.4); color: inherit; padding: 0 0.1em; border-radius: 2px; }
+.post-body img { display: inline-block; max-width: 100%; height: auto; vertical-align: bottom; }
+.post-body p:empty::after { content: "\00a0"; }
+.post-body ul ul { list-style: circle; }
+.post-body ol ol { list-style: lower-alpha; }
+.post-body li > p { margin: 0; }
+.post-body li > p + * { margin-top: 0.25em; }
+.post-body table { display: table; width: max-content; max-width: 100%; table-layout: fixed; }
+.post-body th { background: var(--surface-2); font-weight: 700; text-align: left; }
+.post-body td > p, .post-body th > p { margin: 0; }
+.post-body td, .post-body th { min-width: 3em; vertical-align: top; }
+/* Text alignment never applies inside lists, so bullets and text stay together. */
+.post-body li > p[style*="text-align"] { text-align: left !important; }
+.post-body ul[data-type="taskList"] { list-style: none; padding-left: 0.2em; }
+.post-body ul[data-type="taskList"] li { display: flex; gap: 0.6em; align-items: flex-start; }
+.post-body ul[data-type="taskList"] li > label { flex: none; padding-top: 0.2em; }
+.post-body ul[data-type="taskList"] li > div { flex: 1; }
+.post-body ul[data-type="taskList"] input { accent-color: var(--accent); width: 1em; height: 1em; }
+.post-body li[data-checked="true"] > div { color: var(--muted); text-decoration: line-through; }
+.post-body details { border: 1px solid var(--border); background: var(--surface-2); padding: 0.5em 0.9em; }
+.post-body details > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.post-body details[open] > summary { margin-bottom: 0.5em; }
+.post-body details > div > * + * { margin-top: 0.9em; }
+
+/* Editor-only bits */
+.rich-editor { cursor: text; }
+.rich-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder); color: var(--muted); opacity: 0.6; float: left; height: 0; pointer-events: none;
+}
+.rich-editor ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.rich-editor .ProseMirror-selectednode, .rich-editor [data-resize-container].ProseMirror-selectednode img {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.rich-editor [data-resize-container] { max-width: 100%; vertical-align: bottom; }
+.rich-editor [data-resize-wrapper] img { max-width: 100%; }
+.rich-editor [data-resize-handle] {
+  width: 12px; height: 12px; background: var(--accent); border: 2px solid var(--bg); opacity: 0; z-index: 2;
+}
+.rich-editor [data-resize-handle="top-left"], .rich-editor [data-resize-handle="bottom-right"] { cursor: nwse-resize; }
+.rich-editor [data-resize-handle="top-right"], .rich-editor [data-resize-handle="bottom-left"] { cursor: nesw-resize; }
+.rich-editor [data-resize-container]:hover [data-resize-handle],
+.rich-editor .ProseMirror-selectednode [data-resize-handle],
+.rich-editor [data-resize-state="true"] [data-resize-handle] { opacity: 1; }
+.rich-editor table { position: relative; }
+.rich-editor td, .rich-editor th { position: relative; min-width: 3em; vertical-align: top; }
+.rich-editor .selectedCell::after {
+  content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 20%, transparent); pointer-events: none;
+}
+.rich-editor .column-resize-handle { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: var(--accent); pointer-events: none; }
+.rich-editor.resize-cursor { cursor: col-resize; }
+.rich-editor .tableWrapper { overflow-x: auto; }
+.rich-editor [data-type="details"] {
+  display: flex; gap: 0.5em; border: 1px solid var(--border); background: var(--surface-2); padding: 0.5em 0.9em;
+}
+.rich-editor [data-type="details"] > button {
+  flex: none; width: 1.4em; height: 1.4em; display: grid; place-items: center; color: var(--accent); cursor: pointer; margin-top: 0.15em;
+}
+.rich-editor [data-type="details"] > button::before { content: "▸"; transition: transform 0.15s; }
+.rich-editor [data-type="details"].is-open > button::before { transform: rotate(90deg); }
+.rich-editor [data-type="details"] > div { flex: 1; min-width: 0; }
+.rich-editor [data-type="details"] summary { font-weight: 600; color: var(--accent); list-style: none; }
+.rich-editor [data-type="details"] summary::-webkit-details-marker { display: none; }
+.rich-editor [data-type="detailsContent"] { margin-top: 0.5em; }
+.rich-editor [data-type="detailsContent"][hidden] { display: none; }
+.rich-editor [data-type="detailsContent"] > * + * { margin-top: 0.9em; }
+
+/* ─── Forum panels, emblems, and corner marks ─────────────────── */
+.forum-panel {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.forum-emblem {
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+.group:hover .forum-emblem {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.forum-corner { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* Light mode: white cards lifted off the gray page, crisp blue lines. */
+[data-theme="light"] .forum-panel {
+  background: #fff;
+  border-color: #d2d2d8;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 6px 20px -8px rgba(30, 50, 110, 0.15);
+}
+[data-theme="light"] .forum-emblem {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+}
+[data-theme="light"] .group:hover .forum-emblem { background: color-mix(in srgb, var(--accent) 16%, #fff); }
+[data-theme="light"] .forum-corner { border-color: var(--accent); }
